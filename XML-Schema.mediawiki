@@ -1,0 +1,55 @@
+==Introduction==
+Almost all configuration files for CIAX-v2 software (Device Driver, Macro Controller) are described with XML language. The syntax of the XML language is defined by ''XML Schema''. Here, the notations of each XML schema is outlined. 
+===Device Drivers===
+===Macro Processor===
+
+===Common Items===
+====Notation of Nesting====
+As the structured characteristic of XML, it can be easily described multiple nesting. The counter variable is specified $_ or $a..z in the text area or even in attributes wherein the enclosed scope. These are expanded in the configuration database modules. The tag is as the following table.
+{| class="wikitable"
+|+ Nesting
+|-
+! Tag !! Attributes !! Data Type !! Remark
+|-
+| rowspan="3" | repeat || from || Integer/Expression || Start number
+|-
+| to || Integer/Expression || End number
+|-
+| counter || Charactor || Variable name used as $+Letter
+|}
+
+====Notation of Conditions====
+There are two kinds of condition parameters. One is static condition used for interlocking in macro or symbolize status (converting a message: "1"→"ON", "0"→"OFF"). The other is the dynamic condition used for event detection in Watch layer. Both condition parameters can handle data String by matching value, or Numeric data (Real. Integer) determine whether it is within range.
+{| class="wikitable"
+|+ Static Conditions
+|-
+! Condition type !! Data type !! Element !! Remark
+|-
+| rowspan="2" | Match || String || (Text) ||Regular Expression
+|-
+| Number || (Number) || (Integer only: Oct, Hex, Dec, Signed)
+|-
+| rowspan="5" | Range || rowspan="3" | Real || Tolerance || (end excluded: X&plusmn;t) 
+|-
+| Min || (end excluded: Min < X) 
+|-
+| Max || (end excluded: X < Max) 
+|-
+| rowspan="2" | Integer || Min || (end included: Min &le; X) 
+|-
+| Max || (end included: X &le; Max) 
+|}
+
+{| class="wikitable"
+|+ Dynamic Conditions
+|-
+! Condition type !! Reference !! Elements !! Expression
+|-
+| rowspan="2" | OnChange || w/Ref || Prev,Crnt,Tol,Ref || &#124;Crnt - Ref&#124; < Tol < &#124;Prev - Ref&#124;
+|-
+| w/o Ref || Pref,Crnt,Tol || &#124;Prev - Crnt&#124; > Tol
+|-
+| Compare || w/o Prev || Crnt, Ref, Tol || &#124;Crnt - Ref&#124; < Tol 
+|}
+
+[[Category:CIAX]]
