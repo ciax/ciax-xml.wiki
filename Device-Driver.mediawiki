@@ -1,10 +1,10 @@
 =Introduction=
-{|style="float:right"
-|[[File:CIAX DRIVER.png|thumb|CIAX Device Driver]]
-|[[File:CIAX Device Server.png|thumb|CIAX Device Server]]
-|}
-Here is the description of the API for the CIAX-v2 software being used in MOIRCS motion control and CIAX system control. It provides ''Command line'' or ''Web'' user interface for the control system. It will control devices with human readable command or status. Each device driver will take care of an associated single device. Every single device is identified by the site name of three characters. The device driver has three layers of "frame (Frm)", "application (App) and "watch (Wat)". Their modules are running on its own thread. All the drivers for each site are also bundled in one process (''device server''). Device server can be run anywhere on a PC. All of the configuration files are written in XML.
 
+Here is the description of the API for the CIAX-v2 software being used in MOIRCS motion control and CIAX system control. It provides ''Command line'' or ''Web'' user interface for the control system. It will control devices with human readable command or status. Each device driver will take care of an associated single device. Every single device is identified by the site name of three characters. The device driver has three layers of "frame (Frm)", "application (App) and "watch (Wat)". Their modules are running on its own thread. All the drivers for each site are also bundled in one process (''device server''). Device server can be run anywhere on a PC. All of the configuration files are written in XML.
+{|style="float:right"
+|[[https://user-images.githubusercontent.com/7175374/153599319-8483a564-7b7f-45ce-995b-dcfd15747852.png|thumb|CIAX Device Driver]]
+|[[https://user-images.githubusercontent.com/7175374/153599484-4b808dad-ebe2-4072-9e5f-6d76b51e0582.png|thumb|CIAX Device Server]]
+|}
 =Improvement of Data Format=
 The configuration of the devices of the older version of the CIAX driver had been described in CVS file. But the increase of various functional requirement had been exceeded its limit of notation. While there had been avoiding these problems sometimes with a tricky technique, it was done a resolution to upgrade the format of the configuration file to XML. Also, the format for communication should also match the modern standards, it was decided to adopt the JSON format. By using XML format for the configuration file, we get the following advantages.
 * There are many tools for handling XML files.
@@ -13,9 +13,11 @@ The configuration of the devices of the older version of the CIAX driver had bee
 
 =Software Layers=
 There are three layers in the device driver. Frame, Application and Watch layer. All the layer have status channel to serve own status open to the public in http protocol .  Frame and Application layer have command channel to the upper layer or user client individually via UPD/IP protocol.
+
 ==Frame Layer==
-[[File:CIAX Field.PNG|thumb|Status Conversion from Response frame to Fields]]
+
 Frame layer communicates to the devices directly via streaming I/O in hardware level. The communication method to the device can be Ethernet (TCP/UDP), RS-232C by using 'socat' or another CLI command. The configuration of Frame layer is identified by the command/response frame format on the communication protocol (not exactly corresponding to the model number of the devices.). It will send a command specific to the device and receive the response data and store into the server as a raw data (Fields). The command response of this layer will be blocked until the device response comes back.
+[[https://user-images.githubusercontent.com/7175374/153599711-792fc556-2be7-4459-a09a-0211f3a0ac62.png|thumb|Status Conversion from Response frame to Fields]]
 
 ※ 'socat' is a command line application that converts the network communication or serial communication to the stream.
  Example:
@@ -23,15 +25,16 @@ Frame layer communicates to the devices directly via streaming I/O in hardware l
  ''socat - /dev/ttyS0,clocal,echo=0,ixon=0,icrnl=0,b9600,cs8 (RS232C)''
 
 ==Application Layer==
-[[File:CIAX Status.PNG|thumb|Status Conversion from Frm layer to App layer]]
+
 Application Layer communicates to both user level and Frame Layer side. It translates from more abstract command of the user client to raw commands for Frame Layer. Also, it translates the status of Frame Layer (Fields) to more significant data with labeling and classifying (highlighting).
 The command communication on this layer will absorb the timing of Frame Layer response. When this layer receives the command from the upper layer, it sends the generated multiple Frame layer commands to its own buffer and immediately returns to the standby state. The buffer (command queue) is a bridge between Frame layer and Application layer. The "App" command will be associated with the priority like "emergency stop", "user operation" or "Automated status update". The lower level (Frm) commands will be re-ordered by their priority and put into the buffer. In case of being detected duplicated command in the buffer, the later command will be ignored.
+[[https://user-images.githubusercontent.com/7175374/153600123-088b8358-2985-4a68-b781-607bb4ae00eb.png|thumb|Status Conversion from Frm layer to App layer]]
 
 ==Watch Layer==
 Watch Layer doesn't communicate with user level. It handles the Application Layer automatically depending on those status (Event driven). It works as a regular status updater on the data acquisition devices. For the motor driving devices, it will block the duplicated commands, set the emergency stop command for interrupt ('stop' command will be rewritten by this) and set more frequently update during the motor moving. And some complicated procedure in the protocol like three-way handshake will be done in this layer. You can get the status of this layer from http.
 
 =Communication Protocol=
-[[File:CIAX Protocol.png|thumb|CIAX Communication Protocol]]
+
 There are two channels to connect with the server, which is ''Command channel'' and ''Status channel''. Those data format is JSON for ease of importing to JavaScript.
 *''Command channel''
 *: handles the client command and server response. The command includes a status update request or other motion commands in order to drive the devices. The response contains only server status (command acceptance, server internal error message, command queue contents, etc.). Note that the response of Command Channel doesn't include any of device status. (Device error, motion info. Even if device gets a fatal error, the command response doesn't show any error.) It will take place on UDP communication.
@@ -46,7 +49,8 @@ There are two channels to connect with the server, which is ''Command channel'' 
 |-
 | Status || HTTP || HTTP get request || 1:n || Device status (Motion status, Device Error, etc.)
 |}
-For MOIRCS, see [https://docs.google.com/spreadsheets/d/1zeyvDQuaoTdHhBrJcI011tNdiq-br_RlU2ts0-mUlmQ/edit?usp=sharing Google Spreadsheet] for the specific data items.
+
+[[https://user-images.githubusercontent.com/7175374/153600258-a4932093-e0bb-4de9-a0ee-547f70b5581b.png|thumb|CIAX Communication Protocol]]
 
 ==Command Channel Communication== 
 The Command Channel is served on UDP protocol. The benefit of UDP communication is as follows.
@@ -111,8 +115,9 @@ For "Frm" layer, the response data will be written out to ''server_dev_[site].js
 |}
 
 ===Data flow in Command Channel===
-[[file:CIAX-XML-TimingChart.png|thumb|Timing Chart of Data Flow]]
+
 The data flow of the request and response is shown in the chart. The text circled in oval represents the process of generating data. The oval above the horizontal line represents a status. The oval under the horizontal line represents the generated commands. As the receiving command from 'User', 'App' layer module generated a bundle of 'Frm' layer commands and send it to the ''command buffer''. And it sends back a response as soon as possible to 'User'. 'Frm' layer will send multiple commands to the device via stream I/O. Each response frame of stream updates the ''field data''. After finishing the bundle of command, 'App' layer flushes the ''command buffer'' and generates the ''status data'' by converting the ''field data'' with accumulated changes. At the same time, the symbolized message and type of data (Class) is generated and put into the status files. Busy status of the response doesn't relate to the device motion states. It merely represents the situation of waiting for the device response. 'Watch' layer is watching the status. It detects some specific status change (event) and takes an action as it is specified. Usually, it performs the frequent update automatically during the motion of the actuator.
+[[https://user-images.githubusercontent.com/7175374/153600652-d17158cd-eb1b-4655-913e-ca42e5fe0bb1.png|thumb|Timing Chart of Data Flow]]
 
 ==Status Channel Communication==
 The Status Channel is served on Http protocol. Device server will just write out the status to the file in the http document directory. The http server which is reliable on a bunch of read-only requests from multiple sites will take care of exporting the status. The format of the Status file is JSON. The structure of the data is the dictionary of basic data (header) and sub dictionary parts. 
@@ -158,7 +163,7 @@ The dictionary of ''data'' coming from a device includes a String data or Array 
 |}
 
 ===App Layer===
-[[File:JSON status format.png|thumb|Data Structure]]
+
 There are three dictionaries related to the device data, which are ''data'', ''class'' and ''msg'' in the Status file. ''Data'' dictionary is generated from Field data. It is converted from Field data by combining, extracting, multiplying with a constant number, substituting sign character and so on. ''Class'' and ''Msg'' dictionary represent the meaning of the corresponding value of ''Data'' with a specific pattern for text or a certain range for numeric value. ''Class'' is a significant information affecting to the progress of sequence and also is used as the coloring the messages. (Alert, Warn, Normal.). ''Msg'' is message corresponding to the ''data'' which is a status name or slot number, error text and so on. These are converted by looking up the symbol table described in the XML file. The most significant sub-dictionary is ''data''. The other dictionaries are re-generated anytime as the symbol tables are updated.
 
 {| class="wikitable"
@@ -180,6 +185,7 @@ There are three dictionaries related to the device data, which are ''data'', ''c
 |-
 | msg || Dictionary || Message of the data. (OFF/ON, Slot number, etc)
 |}
+[[https://user-images.githubusercontent.com/7175374/153600857-6826db1a-7c5f-4e31-9b63-a3298b4be11f.png|thumb|Data Structure]]
 
 ===Wat Layer===
 'Wat' layer takes an action based on the status change or comparison with a reference value. For detecting a value changes, this layer reserves 'current' and 'last' values of the target variables. And it is used in the judgment of some actions. 'result' dictionary contains the list of the events. During an action, it blocks conflicting commands and prepares the interrupt command for the case of stop the motion. The period of 'active' (any of event flag is up. It doesn't mean the period of moving actuator.) will be recorded in 'act_time'. 'Wat' layer also makes a periodic status update.'upd_next' is next status update time. 
@@ -300,4 +306,3 @@ Some data is logged into the SQL database. It is fast and useful to search for t
 | status_[version] || Application || Device Status Log of Application layer
 |}
 While it is a simple system without any user setting, it can't handle the multiple requests simulitaneously from each layer threads. So the module for handling data is run an independent thread as an agent from other layer threads.
-[[Category:CIAX]]
