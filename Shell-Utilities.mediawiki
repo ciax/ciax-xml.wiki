@@ -114,7 +114,10 @@ This environment provides two kinds of the directory for ''script files'' (~/uti
 :; ./opt : contains optional applications which are for specific environment or devices.
 
 ==cfg.*==
-[[File:CIAX Coinfig Scope.png|thumb|Scope of Disclosure of Configuration Directory]]
+[[https://user-images.githubusercontent.com/7175374/153598928-e2ed12c9-0f15-419d-a8ea-1cbc5b4686c3.png|alt=Scope]]
+
+Scope of Disclosure of Configuration Directory
+
 There are multiple directories named "cfg.*" for security reason. For example "cfg.pub" is shared by anyone. "cfg.group" is shared by a group. "cfg.private" is for private use.
 ;~/cfg.pub (.group,.private): The configuration files for public shared. (public group)
 :;./bin : specific scripts for this group.
