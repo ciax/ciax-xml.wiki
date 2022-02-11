@@ -1,6 +1,8 @@
 =Introduction=
-[[File:Ciax-macro.PNG|thumb|CIAX Macro Driver Configuration]]
-Here is the description of the API for CIAX-v2 Macro Driver being used in MOIRCS motion control and CIAX system control. It provides ''Command line, Shell or Web'' user interface of the control system. It will act like a ''PLC (programmable logic controller)'' or ''DCS (distributed control system)'' running on UNIX-like OS. The macro is a kind of device control script describing the sequential motion or procedure based on their situations. All the logic is described in XML. (See. [[CIAX-v2 XML Schema]]) This software performs as an upper layer of [[CIAX-v2 Device Driver]]. Macro command set is grouped by ''Project'' given by the variable environment or argument which is required to start up the macro driver. (ex: [[:Category:CIAX|CIAX]], [[:Category:MOIRCS|MOIRCS]], TEST ..)
+
+Here is the description of the API for CIAX-v2 Macro Driver being used in MOIRCS motion control and CIAX system control. It provides ''Command line, Shell or Web'' user interface of the control system. It will act like a ''PLC (programmable logic controller)'' or ''DCS (distributed control system)'' running on UNIX-like OS. The macro is a kind of device control script describing the sequential motion or procedure based on their situations. All the logic is described in XML. (See. [[XML Schema]]) This software performs as an upper layer of [[Device Driver]]. Macro command set is grouped by ''Project'' given by the variable environment or argument which is required to start up the macro driver. (ex: CIAX, TEST ..)
+
+[[https://user-images.githubusercontent.com/7175374/153601676-fa55f8b7-033e-4b99-960d-f71963a85336.png|thumb|CIAX Macro Driver Configuration]]
 
 =Structure of Macro Driver=
 Macro Driver manipulates every device via the device driver along the procedure written in XML. The features of this software are as follows.
@@ -9,8 +11,9 @@ Macro Driver manipulates every device via the device driver along the procedure 
 * Macro driver is the stateless system that means it can continue without previous status even at startup after a power off. 
 * Multiple macros can run simultaneously. (It can branch to multiple sub-macro and run simultaneously.)
 To attain the concurrent processing, ''Macro Driver'' has two layers of ''Macro Sequencer'' and ''Macro Manager''.
+
 ==Macro Sequencer==
-[[File:CIAX Sequencer.png|thumb|CIAX Macro Sequencer]]
+
 ''Macro Sequencer'' deals with the individual macro process which contains a list of device command processed step by step. It can handle a continuous sequence of the macro including sub-macro embedded in the current macro. If the macro has a branch for an asynchronous processing to a sub-macro (Not contained in the mainstream.), the new macro sequencer (thread) is spawned and continued in the background process. The process of an individual macro is as follows.
 * Check the goal condition of the macro.
 *: If the goal condition is satisfied, this macro will be skipped.
@@ -23,8 +26,10 @@ To attain the concurrent processing, ''Macro Driver'' has two layers of ''Macro 
 
 These features are implemented in the command of ''mcrexe'' which is corresponding to ''mcr'' used to be in old CIAX software.
 
+[[https://user-images.githubusercontent.com/7175374/153602105-ce261882-568f-4705-993f-5e65089980a8.png|thumb|CIAX Macro Sequencer]]
+
 ==Macro Manager==
-[[File:CIAX Macro Manager.png|thumb|Macro Manager]]
+
 ''Macro Manager'' manages each macro process (threads). It creates a thread of ''Macro Sequencer'' based on the user or sub-macro request. It has an "Active Macro List" for the running ''Macro Sequencer'' threads. ''Macro Manager'' watches the vital signs of those threads.  
 The process of macro management is as follows.
 * Recieve a ''Macro Command'' from User or another macro process
@@ -33,13 +38,15 @@ The process of macro management is as follows.
 * Recieve a new macro command from the running macro process if needed.
 * Delete the finished macro process from the ''Active Macro List'' regardless the result
 
+[[https://user-images.githubusercontent.com/7175374/153602372-c8e2daff-e13b-46fa-81ec-e9197f29013c.png|thumb|Macro Manager]]
+
 =Communication Protocol=
-Macro Driver also has ''Command channel'' and ''Status channel'' like [[CIAX-v2 Device Driver#Communication Protocol|Device Driver]]. 
-For ''Command channel'', UDP/IP is used for the communication like as [[CIAX-v2 Device Driver#Command Channel Communication |Device Driver]].
+Macro Driver also has ''Command channel'' and ''Status channel'' like [[Device Driver#Communication Protocol|Device Driver]]. 
+For ''Command channel'', UDP/IP is used for the communication like as [[Device Driver#Command Channel Communication |Device Driver]].
 For ''Status channel'', the status file will be also the log of the macro sequence. It will be frequently updated in every the macro step done.
 
 ==Command Channel==
-The Command Channel is served on UDP protocol like [[CIAX-v2 Device Driver#Command Channel Communication | Device Driver]].
+The Command Channel is served on UDP protocol like [[Device Driver#Command Channel Communication | Device Driver]].
 ===Request data from Client===
 The request data is the array of JSON. Basically, it contains a command name followed by parameters. There are three categories of command set of "Macro command" and "Control command" (Global or Local). The target of ''Local control command'' is the specific macro process generated by ''Macro Manager'' associated with ''Session ID''.
 ;Macro Command
@@ -102,7 +109,7 @@ Possible ''Response messages'' are as follows.
 #INTERRUPT: Emergency stop was accepted
 
 ==Status Channel==
-The Status Channel is served on Http protocol like [[CIAX-v2 Device Driver#Status Channel Communication | Device Driver]].
+The Status Channel is served on Http protocol like [[Device Driver#Status Channel Communication | Device Driver]].
 Since the status of the macro process is recordable data (a record will be appended each time a step is processed) the data will be written out like a log file as ''Macro Recording File''. The file will be generated as a new macro process generates and includes the variable to get the current macro status. This part can be used for getting the current status as the status channel.
 {| class="wikitable"
 |+ Status files via HTTP (url-path /json/)
@@ -335,4 +342,3 @@ If the conditions judgment indicates the process abortion with an error before t
 
 ===User Interruption===
 When the step is interrupted, an appropriate command is transmitted to the descendant processes also suspend instruction to the device command group running. The macro process set "interrupt" to the result variable of record. (Come also signal directly to the child threads.)
-[[Category:CIAX]]
