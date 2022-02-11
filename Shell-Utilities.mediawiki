@@ -28,9 +28,9 @@ To install the environment, '''git''' is required to be installed. If you want t
 ==sudo setup==
 To use scripts which require a privilege like installing packages or modifying the system files, ''sudo'' should be set up. You will do the following steps as a '''root user'''.
 *Edit "%sudo" group entry in "/etc/sudoers" (use ''visudo'' to modify)
- ''%sudo ALL=(ALL:ALL) NOPASSWD:ALL''
+ %sudo ALL=(ALL:ALL) NOPASSWD:ALL
 *Add your username to "sudo" group in "/etc/group" 
- ''sudo:x:27:"your username"''
+ sudo:x:27:"your username"
 
 ==Get Installation files==
 Installation of the environment is achieved by cloning directories from ''Git Hub''. It is easy to install whole things by installing the configuration directory first. The setup script in the directory will install other configuration directories with wider disclosure range, and the utilities as well.
@@ -51,12 +51,12 @@ This will modify ''.profile'' and ''.bashrc''. Then you can apply the environmen
 To build a bash script application, it is good to follow this rule for the portability. This utility and related projects like CIAX-v2 are made with following these rules.
 ==Utilization of Symbolic link==
 All the locally installed scripts or executable files are gathered into '~/bin' as symbolic links. The least change of the environment variable is just adding '~/bin' to PATH. Thus you don't need to add long path names anymore no matter how many directories in which commands are distributed. The filename of the command will be associated with a symbolic link by stripped their extension (basename). 
- Example: ~/utils/bin/'''rc.bash'''.sh -> ~/bin/'''rc.bash'''
+ Example: ~/utils/bin/rc.bash.sh -> ~/bin/rc.bash
 It will be done by invoking '''''file-register''''' in the directory of the scrips.
 
 ==Utilization of Alias==
 All the script name should be a combination of group, action, and objects which is connected with a hyphen. It helps to avoid conflicting with conventional commands and easy to guess the function of the script. Of course, the file extension should be added to every script file as well. Since those command names are too long to type easily with the keyboard, those are associated with aliases for quick input.
- Example: ~/utils/bin/'''text-editor.sh''' ->  '''e''' (alias)
+ Example: ~/utils/bin/text-editor.sh ->  e (alias)
 Making the symbolic link comes at the instruction of a comment line in its file as follows.
  #alias [abbreviation]
 And it will be done by invoking '''''file-register''''' as well.
@@ -218,6 +218,7 @@ Note that the function name should have '_' prefix in a script.
 |-
 | subdirs ||  Scan SubDir and Exec Cmd there
 |}
+
 {| class="wikitable"
 |+ func.dirs
 |-
@@ -245,6 +246,7 @@ Note that the function name should have '_' prefix in a script.
 |-
 |usage || Check and show usage
 |}
+
 {| class="wikitable"
 |+ func.getpar
 |-
@@ -272,6 +274,7 @@ Note that the function name should have '_' prefix in a script.
 |-
 | usage || Check and show usage
 |}
+
 {| class="wikitable"
 |+ func.link
 |-
@@ -289,6 +292,7 @@ Note that the function name should have '_' prefix in a script.
 |-
 | setup_link || Scripts register to ~/bin
 |}
+
 {| class="wikitable"
 |+ func.list
 |-
@@ -304,6 +308,7 @@ Note that the function name should have '_' prefix in a script.
 |-
 | basename_list || List of file basename
 |}
+
 {| class="wikitable"
 |+ func.msg
 |-
@@ -429,4 +434,4 @@ Here are the utilities derived from this script library. Detailed usage is in an
 |-
 | git-*.sh || git manipulation
 |}
-[[Category:CIAX]]
+
