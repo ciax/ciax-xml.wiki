@@ -1,0 +1,29 @@
+Welcome to the ciax-xml wiki!
+=Introduction=
+Here is the information for development of software using CIAX-xml.   
+=Application Programming Interface=
+CIAX-xml provides various access methods for control, and acquiring status from the server.
+==Status acquisition==
+The device status is provided as a file named like '''status_(id).json'''.
+You can get it locally or remotely.
+===Local access===
+You can get current status from json file. It is stored in
+ ~/.var/json/
+===Remote access===
+To get the status remotely. You can get it via Http. The url on the server is
+ http://server_site/json/
+==Command Issue==
+The command is accepted in JSON format. The content is the array of command argument.
+*example
+ ["command","par1","par2"]
+===UDP access===
+You can send a command to some specific port on the server. The response data contains the server status. It doesn't include any device status. You will get it from file exported by http instead.
+*example
+ $ nc -u server_site 12345(port)
+===Http access===
+You can send a command via http with either POST or GET method. CIAX-xml provides php script which merely convert the parameter to UDP connection. 
+*example
+ http://server_site/json/dvctl_udp.php?cmd=command:par1:par2&port=12345
+
+=Configuration=
+=Software=
