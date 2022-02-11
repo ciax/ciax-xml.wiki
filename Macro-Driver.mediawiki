@@ -219,11 +219,11 @@ This is a step of interlock check. The macro process is aborted with an error wh
 |-
 |depth || Integer || Nesting level of Sub-macro || (1)
 |-
-|conditions || Array || Array of conditions with determination result || *[[#Conditions: Record of Conditional Judgement|See below]]
+|conditions || Array || Array of conditions with determination result || *[[https://github.com/ciax/ciax-xml/wiki/Macro-Driver#conditions-record-of-conditional-judgement|See below]]
 |-
 |result || String || The determination result of this conditions || pass,error
 |-
-|(action) || Sttring || User's determination when the condition does not meet || [[#Prompting in Interactive Mode|force,retry,skip]]
+|(action) || Sttring || User's determination when the condition does not meet || [[https://github.com/ciax/ciax-xml/wiki/Macro-Driver#prompting-in-interactive-mode|force,retry,skip]]
 |}
 
 ===Wait: Conditions for Loop===
@@ -244,11 +244,11 @@ In this step, the process will be paused until the condition will be satisfied. 
 |-
 |count ||Integer|| Current count of loops || (20)
 |-
-|conditions || Array || Array of conditions with determination result || *[[#Conditions: Record of Conditional Judgement|See below]]
+|conditions || Array || Array of conditions with determination result || *[[https://github.com/ciax/ciax-xml/wiki/Macro-Driver#conditions-record-of-conditional-judgement|See below]]
 |-
 |result || String || The determination result of this conditions || pass,timeout
 |-
-|(action) || Sttring || User's determination when timeout occurs || [[#Prompting in Interactive Mode|force,retry,skip]]
+|(action) || Sttring || User's determination when timeout occurs || [[https://github.com/ciax/ciax-xml/wiki/Macro-Driver#prompting-in-interactive-mode|force,retry,skip]]
 |}
 
 ===Exec: Executing Device command===
@@ -268,7 +268,7 @@ It is the record at the time of the device command execution. There are items su
 |-
 |result || String || Result of Execution || complete,syserr, *dryrun
 |-
-|(action) || String || Result of User Confirmation ||[[#Prompting in Interactive Mode|exec,skip]]
+|(action) || String || Result of User Confirmation ||[[https://github.com/ciax/ciax-xml/wiki/Macro-Driver#prompting-in-interactive-mode|exec,skip]]
 |}
 ;dryrun
 :In "Test Mode", it is not prompted to the user even if it is interactive mode, also not issued device command.
