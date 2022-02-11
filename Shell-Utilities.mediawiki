@@ -1,0 +1,432 @@
+=Introduction=
+Here is the description of a '''Bash''' based ''Script Library'' on the UNIX-like operating system. It provides an ''environment'' and ''utilities(toolkit)'' based on ''Script Library'' for the easy development of bash scripts.
+
+''Script Library'' provides basic functions of,
+*console-tools
+: Display functions of coloring, listing, lineup 
+*option parse
+: Script argument parsing and display usage
+*processing interpreter directive
+: Setting its own alias, symlink, function list based on an interpreter directive in a line head comment
+*temporary file
+: Provides Temporary file handling tools 
+
+''Utilities'' based on the ''Script Library'' are,
+*''RDB(sqlite3) tools''
+*''network tools''
+*''text tools''
+*''git tools''
+*''ssh configuration''
+*''package management''
+*''system configuration''
+These utilities are developed according to the UNIX philosophy. All the scripts are written in ''Bash'' and installed in the home directory. This utility is tested on some Linux environment. (Debian, Ubuntu, and CentOS) It is not necessary for '''CIAX-v2''' software development but '''highly recommended'''.
+
+=How to Install=
+==Requirement==
+To install the environment, '''git''' is required to be installed. If you want to automatically done the ''installation of required package'' and ''system configuration'' by the utilities, '''sudo''' should be installed and setup. Almost all tools are based on ''GNU CoreUtils'' so '''coreutils''' should be installed as well.
+
+==sudo setup==
+To use scripts which require a privilege like installing packages or modifying the system files, ''sudo'' should be set up. You will do the following steps as a '''root user'''.
+*Edit "%sudo" group entry in "/etc/sudoers" (use ''visudo'' to modify)
+ ''%sudo ALL=(ALL:ALL) NOPASSWD:ALL''
+*Add your username to "sudo" group in "/etc/group" 
+ ''sudo:x:27:"your username"''
+
+==Get Installation files==
+Installation of the environment is achieved by cloning directories from ''Git Hub''. It is easy to install whole things by installing the configuration directory first. The setup script in the directory will install other configuration directories with wider disclosure range, and the utilities as well.
+ git clone https://github.com/ciax/cfg.naoj
+and run the setup script.
+ source cfg.naoj/setup
+It also install the ~/cfg.pub and ~/utils automatically.
+
+==To apply the environment==
+These utilities work on the provided environment. So you need to invoke the following command to apply the environment at '''logging in'''.
+ source ~/bin/rc.bash
+
+If you don't share the account. You can set the environment startup procedure into the login script.
+ ~/bin/bashrc-setup
+This will modify ''.profile'' and ''.bashrc''. Then you can apply the environment on every login from the next login.
+
+=Development Style=
+To build a bash script application, it is good to follow this rule for the portability. This utility and related projects like CIAX-v2 are made with following these rules.
+==Utilization of Symbolic link==
+All the locally installed scripts or executable files are gathered into '~/bin' as symbolic links. The least change of the environment variable is just adding '~/bin' to PATH. Thus you don't need to add long path names anymore no matter how many directories in which commands are distributed. The filename of the command will be associated with a symbolic link by stripped their extension (basename). 
+ Example: ~/utils/bin/'''rc.bash'''.sh -> ~/bin/'''rc.bash'''
+It will be done by invoking '''''file-register''''' in the directory of the scrips.
+
+==Utilization of Alias==
+All the script name should be a combination of group, action, and objects which is connected with a hyphen. It helps to avoid conflicting with conventional commands and easy to guess the function of the script. Of course, the file extension should be added to every script file as well. Since those command names are too long to type easily with the keyboard, those are associated with aliases for quick input.
+ Example: ~/utils/bin/'''text-editor.sh''' ->  '''e''' (alias)
+Making the symbolic link comes at the instruction of a comment line in its file as follows.
+ #alias [abbreviation]
+And it will be done by invoking '''''file-register''''' as well.
+
+==Hash directive==
+In order to make an alias or symbolic link to its own file or add some information like required packages, a function of processing the interpreter directive of a comment line (''Hash directive'') is provided. The syntax is as follows.
+{| class="wikitable"
+|+ Hash directive
+|-
+! syntax !! related command !! description
+|-
+| #Required packages: *  || rowspan="2" | pkg-apt(opt,yum) || Package list that is required in the script file
+|-
+| #Required packages(DIST,..): * || Package list limited by distributions
+|-
+| #Required scripts: * || dep-bash(ruby) || Script file list for dependency check
+|-
+|#alias * || rowspan="4" | file-register || Alias name for the script file
+|-
+|#link  * || Symbolic link name for the script file
+|-
+|#link(DIST,..) *  || Link if distribution matches
+|-
+|#link(HOST,..) *  || Link if hostname matches
+|-
+|#file /*/*/filename || cfg-install || file name for generated text
+|}
+
+==Separated configuration directory==
+Configuration files are stored in the specific directory "~/cfg.*" in which the tag is a group name. The directories fall into its disclosure level. Bash Script scans these directories in the home directory. You can manage your own private configuration (especially authentification data) in each directory. Application setup files, database file (''network configuration'', ''device inventory'', ''user administration'', and ''encrypted authentification'') are stored here.
+
+==Using RDB==
+RDB is generated from the Configuration files in "~/cfg.*" (using sqlite3). Some Configuration data (''network configuration'', ''device inventory'', ''login authentification'', ''file modification history'') are stored in RDB for quick search. The RDB file is stored in the temporary directory and updated as the Configuration files are modified.
+
+==Using Work directory==
+All variable or temporary data are put into '~/.var'. Never contaminate the other directory. RDB is re-generated from the configuration files here. All deleted files are moved into '~/.trash'.
+
+=Directory Structure=
+This environment provides two kinds of the directory for ''script files'' (~/utils) and ''configuration files'' (~/cfg.*). 
+ utils
+   |-bin
+   |-db
+   |-opt
+
+ cfg.*
+   |-bin
+   |-db
+   |-etc
+   |-(as you like)
+
+==utils==
+;~/utils : The application directory which contains script, the basic configuration files.
+:; ./bin : contains common scripts. (Library scripts and other tools)
+:; ./db : contains CSV files just includes index line (field names) for generating RDB files.
+:; ./opt : contains optional applications which are for specific environment or devices.
+
+==cfg.*==
+[[File:CIAX Coinfig Scope.png|thumb|Scope of Disclosure of Configuration Directory]]
+There are multiple directories named "cfg.*" for security reason. For example "cfg.pub" is shared by anyone. "cfg.group" is shared by a group. "cfg.private" is for private use.
+;~/cfg.pub (.group,.private): The configuration files for public shared. (public group)
+:;./bin : specific scripts for this group.
+:;./db : contains CSV files of an actual data.
+:;./etc : specific configuration files for global in the system (might be installed in /etc)
+:;./sql : SQL script.
+
+==Working directory==
+These directories are created as the environment is installed.
+;~/bin : All executable scripts are put here as symbolic links.
+;~/.var : generated when the software is installed. It contains temporary files, log files, shared files for exporting.
+;~/.trash: the deleted files and the original of overwritten files will be moved here for capable of restore.
+
+=Script Library: [func.*.sh]=
+The shared shell functions which are used as a library to other scripts are written in func.*.sh files. The usage of the shell function is as follows.
+==Public function in func.*.sh==
+The function names followed by their comments in the same line will be treated as a public function.
+*It will be listed when func.* is invoked
+*It will appear in ~/bin as the link of their original func.* file.
+:(You can use the function as an individual command by appending a comment to the function definition line)
+===Example (as an individual command)===
+You can see the available function list by invoking the command as follows. If func.auth.sh contains the following line.
+ _auth(){ # Set $user and $password
+    ...
+ }
+You can use this function like,
+ func.auth auth [args]
+If "func.auth.sh" is symbolic linked to "auth"
+ auth [args]
+If merely you invoked it, it shows available command list and desctiption.
+ $ func.auth
+ func.auth
+      auth : Set $user and $password
+==Private function in func.*.sh==
+It can be used as a library to be included in other scripts. Here the functions having '_' prefix ("_" + ''core name'') are provided whether it is public or not.
+===Example (as a function in the included file)===
+You will make a certain script in an arbitrary directory.
+ $ vi ~/temp/example.sh
+The source code is
+ #!/bin/bash                           <--- shebang is needed in all the scripts
+ # Description: Show count of numbers  <--- a description shown in usage
+ #alias ex                             <--- aliasing directive
+ source func.getpar                    <--- include library
+ _usage "[max number]"                 <--- using function
+ max=$1
+ for (( i=1; i <= $max; i++ )); do
+   echo $i
+ done
+Then register all the file in "~/temp". (reg is the alias of ''file-register'')
+ $ reg ~/temp
+You can invoke it as "ex" (alias of "example") to display usage
+ $ ex
+ Description: Show count of numbers
+ Usage: example [max number]
+Adding argument works
+ $ ex 3
+ 1
+ 2
+ 3
+
+==List of Script Library==
+Note that the function name should have '_' prefix in a script. 
+{| class="wikitable"
+|+ Script Library
+|-
+! symbolic link !! depending on !! description !! public functions
+|-
+| func.auth || func.msg || Getting auth information || auth
+|-
+| func.dirs || func.msg || Move to subdirs recursively except symlinks then execute command there || subdirs
+|-
+| func.getpar || func.list || Option parse module || exe_xopt, exe_opt, ver_func, chk_opt, chk_argc, chk_argv, chk_all, optlist, caselist, caseitem, usage
+|-
+| func.link || func.msg || Make links of files || absdir, abspath, mklink, showlink, linkbin, setup_link
+|-
+| func.list || func.temp || Listing from script files || list_csv, add_list, uniq, colm, basename_list
+|-
+| func.msg || - || Display Massage Library (coloring, forming, etc.) || indent, msg, warn, alert, abort, item, verbose, chkfunc
+|-
+| func.proc || func.msg || Control process/interface || retry, no_proc, wait_kill, get_if, wait_if
+|-
+| func.query || func.msg || Query function || al, hl, query
+|-
+| func.ssh || func.list || Handling SSH files || ssh_auth_mark_old, ssh_auth_to_invalid, ssh_auth_by_invalid, ssh_auth_rm_dup, ssh_auth_trim, ssh_auth_mates, ssh_file_perm, ssh_setup, ssh_fetch, ssh_push, ssh_validate
+|-
+| func.file || func.msg || File handling || temp, fuser, overwrite, overwirte_s, cutout, insert
+|}
+
+==Description of public functions==
+{| class="wikitable"
+|+ func.auth
+|-
+! function name !! description
+|-
+| auth || Set $user and $password
+|}
+{| class="wikitable"
+|+ func.dirs
+|-
+! function name !! description
+|-
+| subdirs ||  Scan SubDir and Exec Cmd there
+|}
+{| class="wikitable"
+|+ func.dirs
+|-
+! function name !! description
+|-
+|exe_xopt ||  Exclusive option handling
+|-
+|exe_opt ||  Option handling, don't forget to execute after _usage
+|-
+|ver_func ||  Verify function
+|-
+|chk_opt ||  Check options
+|-
+|chk_argc ||  Check the argument count
+|-
+|chk_argv || Check the argument value
+|-
+|chk_all || Check all argument
+|-
+|optlist || Pack of option letters of opt-?() functions
+|-
+|caselist ||  List of case option
+|-
+|caseitem || List of case desctiption
+|-
+|usage || Check and show usage
+|}
+{| class="wikitable"
+|+ func.getpar
+|-
+! function name !! description
+|-
+| exe_xopt || Exclusive option handling
+|-
+| exe_opt || Option handling, don't forget to execute after _usage
+|-
+| ver_func || Verify function
+|-
+| chk_opt || Check options
+|-
+| chk_argc || Check the argument count
+|-
+| chk_argv || Check the argument value
+|-
+| chk_all || Check all argument
+|-
+| optlist || Pack of option letters of opt-?() functions
+|-
+| caselist || List of case option
+|-
+| caseitem || List of case desctiption
+|-
+| usage || Check and show usage
+|}
+{| class="wikitable"
+|+ func.link
+|-
+! function name !! description
+|-
+| absdir || Show Abs Dir
+|-
+| abspath || Show Abs file path
+|-
+| mklink || Make links with abspath
+|-
+| showlink || Show links created
+|-
+| linkbin || Scripts register to ~/bin
+|-
+| setup_link || Scripts register to ~/bin
+|}
+{| class="wikitable"
+|+ func.list
+|-
+! function name !! description
+|-
+| list_csv || Connect each line with ',' to csv line (a,b,c..) from <stdin>
+|-
+| add_list || Add elemnt to ver without duplication [varname] [elements...]
+|-
+| uniq || Show uniq folded list without marked line from args
+|-
+| colm || Convert (item,desc) to folded list from <stdin>
+|-
+| basename_list || List of file basename
+|}
+{| class="wikitable"
+|+ func.msg
+|-
+! function name !! description
+|-
+| indent || Indent multiple lines
+|-
+| msg || Print message to stderr
+|-
+| warn || Print warning to stderr
+|-
+| alert || Print alert to stderr
+|-
+| abort || Abort with message
+|-
+| item || Show Items [caption,description,caption-length]
+|-
+| verbose || Show msg when func name is set to VER
+|-
+| chkfunc || Show function list in self file
+|}
+
+{| class="wikitable"
+|+ func.proc
+|-
+! function name !! description
+|-
+| retry || Retry func until success with counter (<20) [func name]
+|-
+| no_proc || True if no procs
+|-
+| wait_kill || proc with counter [proc name]
+|-
+| get_if || True if interface exists. $INTERFACE will be set
+|-
+| wait_if || Wait until $INTERFACE appears [if name]
+|}
+
+{| class="wikitable"
+|+ func.query
+|-
+! function name !! description
+|-
+| al || Alert
+|-
+| hl || Highlight
+|-
+| query || Interactive query
+|}
+
+{| class="wikitable"
+|+ func.ssh
+|-
+! function name !! description
+|-
+| ssh_auth_mark_old || Mark '#' for own old pubkey [authorized_keys] (You can manualy set)
+|-
+| ssh_auth_to_invalid || Register marked line in [authorized_keys] to [invalid_keys]
+|-
+| ssh_auth_by_invalid || Remove keys from [authorized_keys] by [invalid_keys]
+|-
+| ssh_auth_rm_dup || Remove duplicated keys [authorized_keys]
+|-
+| ssh_auth_trim || Trim authrized_keys and update invalid_keys
+|-
+| ssh_auth_mates || List the mate accounts except myself in authorized_keys
+|-
+| ssh_file_perm || Set ssh related file permission
+|-
+| ssh_setup || Setup ssh
+|-
+| ssh_fetch || Fetch remote auth key [user@host:port]
+|-
+| ssh_push || Push auth key to remote [user@host:port]
+|-
+| ssh_validate || Check remote availability [site]
+|}
+
+{| class="wikitable"
+|+ func.temp
+|-
+! function name !! description
+|-
+| temp || Make temp file [name] ..
+|-
+| fuser || Show file/parent dir's owner [path]
+|-
+| overwrite || Overwrite if these are different. [dst_file] <src_file>, return 1 if no changes
+|-
+| cutout || cutoutt matched lines from file and display [expression] [file]
+|}
+
+=Utilities=
+Here are the utilities derived from this script library. Detailed usage is in another article.
+{| class="wikitable"
+|+ utilities
+|-
+! script name !! category !! description
+|-
+| bashrc-*.sh || rowspan="2" | environment || bash setup
+|-
+| rc.*.sh || login
+|-
+| db-*.sh ||  rowspan="3" | database || RDB operation
+|-
+|table-*.sh || Table handling
+|-
+|sql-*.sh || Generate SQL statement
+|-
+| cfg-*.sh || rowspan="2" |system || configuration
+|-
+| pkg-*.sh || package management
+|-
+| net-*.sh || rowspan="2" | administration ||networking with RDB
+|-
+| ssh-*.sh || ssh configuration with RDB
+|-
+| bkup-*.sh || rowspan="4" | etc. || file back-up with RDB
+|-
+| dep-*.sh || file dependency
+|-
+| text-*.sh || text processing
+|-
+| git-*.sh || git manipulation
+|}
+[[Category:CIAX]]
