@@ -68,21 +68,21 @@ In order to make an alias or symbolic link to its own file or add some informati
 |-
 ! syntax !! related command !! description
 |-
-| #Required packages: *  || rowspan="2" | pkg-apt(opt,yum) || Package list that is required in the script file
+| ''#''Required packages: *  || rowspan="2" | pkg-apt(opt,yum) || Package list that is required in the script file
 |-
-| #Required packages(DIST,..): * || Package list limited by distributions
+| ''#''Required packages(DIST,..): * || Package list limited by distributions
 |-
-| #Required scripts: * || dep-bash(ruby) || Script file list for dependency check
+| ''#''Required scripts: * || dep-bash(ruby) || Script file list for dependency check
 |-
-|#alias * || rowspan="4" | file-register || Alias name for the script file
+| ''#''alias * || rowspan="4" | file-register || Alias name for the script file
 |-
-|#link  * || Symbolic link name for the script file
+| ''#''link  * || Symbolic link name for the script file
 |-
-|#link(DIST,..) *  || Link if distribution matches
+| ''#''link(DIST,..) *  || Link if distribution matches
 |-
-|#link(HOST,..) *  || Link if hostname matches
+| ''#''link(HOST,..) *  || Link if hostname matches
 |-
-|#file /*/*/filename || cfg-install || file name for generated text
+| ''#''file /*/*/filename || cfg-install || file name for generated text
 |}
 
 ==Separated configuration directory==
