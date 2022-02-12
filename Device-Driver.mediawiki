@@ -12,7 +12,7 @@ The configuration of the devices of the older version of the CIAX driver had bee
 * Easy to describe for asynchronous motion.
 
 =Software Layers=
-There are three layers in the device driver. Frame, Application and Watch layer. All the layer have status channel to serve own status open to the public in http protocol .  Frame and Application layer have command channel to the upper layer or user client individually via UPD/IP protocol.
+There are three layers in the device driver. Frame, Application and Watch layer. Each layer is highly independent and loosely coupled through the network. All the layer have status channel to serve own status open to the public in http protocol .  Frame and Application layer have command channel to the upper layer or user client individually via UPD/IP protocol.
 
 ==Frame Layer==
 
