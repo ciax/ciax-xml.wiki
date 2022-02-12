@@ -8,7 +8,7 @@ Here is the description of the API for CIAX-XML Macro Driver being used in MOIRC
 Macro Driver manipulates every device via the device driver along the procedure written in XML. The features of this software are as follows.
 * Macro can be nested with sub-macro.
 * Macro can continue from the broken point automatically.
-* Macro driver is the stateless system that means it can continue without previous status even at startup after a power off. 
+* Macro driver is the stateless system that means it can continue without previous status stored in a computer memory even at startup after a power off. 
 * Multiple macros can run simultaneously. (It can branch to multiple sub-macro and run simultaneously.)
 To attain the concurrent processing, ''Macro Driver'' has two layers of ''Macro Sequencer'' and ''Macro Manager''.
 
