@@ -51,4 +51,6 @@ There are two kinds of condition parameters. One is static condition used for in
 |}
 
 ===Device Drivers===
+The device-dependent configuration is described in 'fdb'. Protocols for data in communication with devices and decomposition definitions for commands and status are specified. 
 ===Macro Processor===
+The command and data conversion configuration to be adapted to the system is described in 'adb'. To be able to handle them in a common format, the commands are abstracted, timing is specified, and data is rearranged to give them meaning.
