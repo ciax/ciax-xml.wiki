@@ -1,7 +1,5 @@
 ==Introduction==
 Almost all configuration files for CIAX-v2 software (Device Driver, Macro Controller) are described with XML language. The syntax of the XML language is defined by ''XML Schema''. Here, the notations of each XML schema is outlined. 
-===Device Drivers===
-===Macro Processor===
 
 ===Common Items===
 ====Notation of Nesting====
@@ -52,4 +50,5 @@ There are two kinds of condition parameters. One is static condition used for in
 | Compare || w/o Prev || Crnt, Ref, Tol || &#124;Crnt - Ref&#124; < Tol 
 |}
 
-[[Category:CIAX]]
+===Device Drivers===
+===Macro Processor===
